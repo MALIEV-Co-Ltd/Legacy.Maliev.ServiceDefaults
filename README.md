@@ -1,6 +1,8 @@
 # Legacy.Maliev.ServiceDefaults
 
-Compatibility-preserving .NET 10 hosting defaults for MALIEV's extracted legacy services.
+Compatibility-preserving hosting defaults for MALIEV's extracted legacy services.
+Use the .NET 11 SDK (11.0.100) to build the .NET 10 and .NET 11 targets;
+the .NET 10 target remains available for existing consumers.
 
 The repository is public and independently versioned so legacy workloads do not depend on the new-platform `Maliev.Aspire` repository. The first compatibility release intentionally retains the existing `Maliev.Aspire.ServiceDefaults.*` C# namespaces while changing the repository, assembly, and package identity to `Legacy.Maliev.ServiceDefaults`. This avoids a single cross-organization breaking change across every legacy service.
 
