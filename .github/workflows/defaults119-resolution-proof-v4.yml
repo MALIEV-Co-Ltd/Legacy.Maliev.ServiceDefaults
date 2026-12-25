@@ -1,0 +1,73 @@
+name: Defaults119 isolated package resolution evidence V4
+
+on:
+  pull_request:
+    types: [opened]
+    branches: [codex/defaults119-resolution-proof-base-v4]
+
+permissions:
+  contents: read
+
+jobs:
+  resolution-evidence:
+    if: >-
+      github.repository == 'MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults' &&
+      github.repository_id == '1304097038' &&
+      github.event.action == 'opened' &&
+      github.event.pull_request.draft == true &&
+      github.event.pull_request.head.repo.id == 1304097038 &&
+      github.event.pull_request.base.repo.id == 1304097038 &&
+      github.event.pull_request.head.ref == 'codex/defaults119-resolution-proof-head-v4' &&
+      github.event.pull_request.base.ref == 'codex/defaults119-resolution-proof-base-v4' &&
+      github.event.pull_request.base.sha == '208eb24d302600a64560b6565fde335cca3ca831' &&
+      github.event.sender.id == 18647332 &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out exact controller merge for source verification
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: control
+      - name: Check out exact baseline object
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 208eb24d302600a64560b6565fde335cca3ca831
+          persist-credentials: false
+          path: baseline
+      - name: Check out exact candidate object
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dd087302090cd53dd0bf8aedb996f9577396de9c
+          persist-credentials: false
+          path: candidate
+      - name: Check out exact Contracts object
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          persist-credentials: false
+          path: contracts
+      - name: Verify exact event and source objects before any SDK operation
+        shell: bash
+        run: python3 -B control/tools/Defaults119ResolutionProofV1/hosted_resolution.py preflight
+      - name: Set up exact official SDKs in new runner-owned root
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: |
+            10.0.404
+            11.0.100
+          skip-lts-prepass: true
+      - name: Build and audit only the four isolated package consumers
+        shell: bash
+        run: python3 -B control/tools/Defaults119ResolutionProofV1/hosted_resolution.py qualify
+      - name: Retain standalone raw package evidence
+        if: always() && env.DEFAULTS119_ROOT != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: defaults119-resolution-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DEFAULTS119_ROOT }}/evidence
+          if-no-files-found: error
+          retention-days: 3
