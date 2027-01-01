@@ -1,9 +1,11 @@
 using Maliev.Aspire.ServiceDefaults.Caching;
 using Maliev.Aspire.ServiceDefaults.IAM;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
 namespace Legacy.Maliev.ServiceDefaults.Tests;
@@ -81,6 +83,26 @@ public sealed class ClientAndRedisRegistrationBehaviorTests
         Assert.Contains(builder.Services, descriptor => descriptor.ServiceType == typeof(IDistributedCache));
         // The multiplexer factory remains lazy: registration validation must not connect to Redis.
         Assert.Contains(builder.Services, descriptor => descriptor.ServiceType == typeof(IConnectionMultiplexer));
+    }
+
+    [Theory]
+    [InlineData("", 10000, 10000)]
+    [InlineData(",syncTimeout=1234", 1234, 10000)]
+    [InlineData(",asyncTimeout=2345", 10000, 2345)]
+    [InlineData(",ASYNCtimeout=2345,syncTimeout=1234", 1234, 2345)]
+    [InlineData(",name=asyncTimeout", 10000, 10000)]
+    [InlineData(",name=asyncTimeout,syncTimeout=1234", 1234, 10000)]
+    public void RedisCacheDefaultsOnlyTheMissingTimeout(string options, int sync, int asyncMs)
+    {
+        var builder = CreateBuilder("Testing");
+        builder.Configuration["ConnectionStrings:redis"] = "localhost:6379" + options;
+        CachingExtensions.AddRedisDistributedCache(builder, "review:");
+
+        using var host = builder.Build();
+        var cache = host.Services.GetRequiredService<IOptions<RedisCacheOptions>>().Value;
+        var configured = ConfigurationOptions.Parse(cache.Configuration!);
+        Assert.Equal(sync, configured.SyncTimeout);
+        Assert.Equal(asyncMs, configured.AsyncTimeout);
     }
 
     [Fact]

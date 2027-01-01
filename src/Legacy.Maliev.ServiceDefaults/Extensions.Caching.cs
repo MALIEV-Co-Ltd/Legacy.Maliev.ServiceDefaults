@@ -24,8 +24,23 @@ public static class CachingExtensions
             return connectionString;
         }
 
-        var hasSyncTimeout = connectionString.Contains("syncTimeout", StringComparison.OrdinalIgnoreCase);
-        var hasAsyncTimeout = connectionString.Contains("asyncTimeout", StringComparison.OrdinalIgnoreCase);
+        var hasSyncTimeout = false;
+        var hasAsyncTimeout = false;
+        var options = connectionString.AsSpan();
+        foreach (var range in options.Split(','))
+        {
+            var option = options[range];
+            var separator = option.IndexOf('=');
+            if (separator < 0)
+            {
+                continue;
+            }
+
+            // Compare option names only. "asyncTimeout" also contains "syncTimeout".
+            var key = option[..separator].Trim();
+            hasSyncTimeout |= key.Equals("syncTimeout", StringComparison.OrdinalIgnoreCase);
+            hasAsyncTimeout |= key.Equals("asyncTimeout", StringComparison.OrdinalIgnoreCase);
+        }
 
         if (hasSyncTimeout && hasAsyncTimeout)
         {
