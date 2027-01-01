@@ -35,8 +35,8 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="9.3.1" />
-    <PackageReference Include="MassTransit.Abstractions" Version="9.3.1" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="9.3.2" />
+    <PackageReference Include="MassTransit.Abstractions" Version="9.3.2" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
@@ -46,7 +46,7 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
-    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
-    <PackageReference Include="Asp.Versioning.OpenApi" Version="10.2.3" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.3" />
+    <PackageReference Include="Asp.Versioning.OpenApi" Version="10.2.5" />
   </ItemGroup>
 </Project>
